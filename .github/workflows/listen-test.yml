@@ -41,4 +41,14 @@ jobs:
           grep '"scores"' ../result_lines.jsonl > ../result.json
           cat ../result.json
       - name: Return result
-        run: curl -sS -T result.json "${{ inputs.result_put_url }}"
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -sS -T result.json "${{ inputs.result_put_url }}"; then
+              echo "PUT ok (attempt $i)"
+              exit 0
+            fi
+            echo "PUT failed (attempt $i/5), retrying in $((i*10))s..."
+            sleep $((i*10))
+          done
+          echo "PUT failed after 5 attempts - result stays in run logs (dispatch recovers via log fallback)"
+          exit 1
