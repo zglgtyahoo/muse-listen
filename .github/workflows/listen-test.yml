@@ -47,8 +47,8 @@ jobs:
               echo "PUT ok (attempt $i)"
               exit 0
             fi
-            echo "PUT failed (attempt $i/5), retrying in $((i*10))s..."
-            sleep $((i*10))
+            echo "PUT failed (attempt $i/5)"
+            [ "$i" -lt 5 ] && sleep $((i*10))
           done
           echo "PUT failed after 5 attempts - result stays in run logs (dispatch recovers via log fallback)"
           exit 1
